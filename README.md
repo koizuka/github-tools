@@ -17,7 +17,11 @@ GitHub関連のユーティリティツール集
 #### 使い方
 
 ```bash
-# デフォルト（1週間前から、n-air-app/n-air-app リポジトリ）
+# 環境変数でデフォルトリポジトリを設定
+export GITHUB_DEFAULT_REPO=koizuka/github-tools
+export GITHUB_DEFAULT_BASE_BRANCH=main
+
+# デフォルト（1週間前から、環境変数で設定したリポジトリ）
 ./list-merged-prs.sh
 
 # 特定の日付から取得
@@ -32,9 +36,14 @@ GitHub関連のユーティリティツール集
 
 #### オプション
 
-- `--repo REPO`: リポジトリ名（デフォルト: `n-air-app/n-air-app`）
+- `--repo REPO`: リポジトリ名（デフォルト: `$GITHUB_DEFAULT_REPO` 環境変数、未設定の場合は必須）
 - `--since DATE`: 開始日（YYYY-MM-DD形式、デフォルト: 7日前）
 - `--help`: ヘルプメッセージを表示
+
+#### 環境変数
+
+- `GITHUB_DEFAULT_REPO`: デフォルトで使用するリポジトリ（例: `owner/repo`）
+- `GITHUB_DEFAULT_BASE_BRANCH`: デフォルトのベースブランチ（デフォルト: `main`）
 
 #### 出力形式
 

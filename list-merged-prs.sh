@@ -8,13 +8,13 @@ export LC_ALL=C.UTF-8
 # Disable color output from gh CLI to avoid encoding issues
 export NO_COLOR=1
 
-# Default values
-DEFAULT_REPO="n-air-app/n-air-app"
-DEFAULT_BASE_BRANCH="n-air_development"
+# Default values (can be overridden by environment variables)
+DEFAULT_REPO="${GITHUB_DEFAULT_REPO:-}"
+DEFAULT_BASE_BRANCH="${GITHUB_DEFAULT_BASE_BRANCH:-main}"
 DAYS_AGO=7
 
 # Parse command line arguments
-REPO="$DEFAULT_REPO"
+REPO="${DEFAULT_REPO}"
 SINCE=""
 
 while [[ $# -gt 0 ]]; do
@@ -31,13 +31,19 @@ while [[ $# -gt 0 ]]; do
       echo "Usage: $0 [--repo REPO] [--since DATE]"
       echo ""
       echo "Options:"
-      echo "  --repo REPO     Repository name (default: $DEFAULT_REPO)"
+      echo "  --repo REPO     Repository name (default: \$GITHUB_DEFAULT_REPO or required)"
       echo "  --since DATE    Start date in YYYY-MM-DD format (default: 7 days ago)"
       echo "  --help          Show this help message"
       echo ""
+      echo "Environment Variables:"
+      echo "  GITHUB_DEFAULT_REPO         Default repository (e.g., owner/repo)"
+      echo "  GITHUB_DEFAULT_BASE_BRANCH  Default base branch (default: main)"
+      echo ""
       echo "Example:"
+      echo "  export GITHUB_DEFAULT_REPO=koizuka/github-tools"
+      echo "  export GITHUB_DEFAULT_BASE_BRANCH=main"
       echo "  $0 --since 2025-12-24"
-      echo "  $0 --repo myorg/myrepo --since 2025-12-01"
+      echo "  $0 --repo owner/repo --since 2025-12-01"
       exit 0
       ;;
     *)
@@ -47,6 +53,14 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
+
+# Check if repository is specified
+if [[ -z "$REPO" ]]; then
+  echo "Error: Repository not specified." >&2
+  echo "Please set GITHUB_DEFAULT_REPO environment variable or use --repo option." >&2
+  echo "Run '$0 --help' for more information." >&2
+  exit 1
+fi
 
 # Check if gh command is available
 if ! command -v gh &> /dev/null; then
